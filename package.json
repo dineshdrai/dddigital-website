@@ -1,0 +1,50 @@
+{
+  "name": "dinesh-d-digital",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "tsx scripts/check-site.ts",
+    "test:motion": "tsx scripts/check-motion.ts",
+    "email:setup": "tsx scripts/setup-email.ts",
+    "email:check": "tsx scripts/check-email.ts",
+    "email:test": "tsx scripts/test-email.ts",
+    "format": "prettier --write src content tests scripts *.ts *.json *.mjs README.md",
+    "test:form:live": "tsx scripts/check-live-form.ts",
+    "preview": "node scripts/preview.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "latest",
+    "@fontsource-variable/manrope": "latest",
+    "@next/env": "^16.4.6",
+    "gray-matter": "latest",
+    "lucide-react": "latest",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "latest",
+    "remark-gfm": "latest",
+    "server-only": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "latest",
+    "@tailwindcss/postcss": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "latest",
+    "eslint-config-next": "16.4.6",
+    "prettier": "^3.10.1",
+    "tailwindcss": "latest",
+    "tsx": "latest",
+    "typescript": "latest"
+  },
+  "type": "module"
+}
