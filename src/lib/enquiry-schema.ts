@@ -66,6 +66,8 @@ export type Enquiry = z.infer<typeof enquirySchema>;
 export type FieldErrors = Partial<Record<keyof Enquiry, string>>;
 export const enquiryResponseSchema = z.object({
   accepted: z.boolean().optional(),
+  deliveryUnconfirmed: z.boolean().optional(),
+  formSubmitHandoff: z.boolean().optional(),
   message: z.string().min(1).max(1000),
   errors: z.record(z.string(), z.string().max(500)).optional(),
 });

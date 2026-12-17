@@ -120,6 +120,23 @@ export async function POST(request: Request) {
           "The form is awaiting email activation by the business owner. Please email or WhatsApp me for now. Your details are still here.",
           503,
         );
+      if (error.provider === "formsubmit" && error.httpStatus === 403) {
+        return NextResponse.json(
+          {
+            accepted: false,
+            formSubmitHandoff: true,
+            message:
+              "Continue in FormSubmit to send your request and complete any verification it asks for. It opens in a new tab, so your details stay here.",
+          },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      if (error.deliveryUnconfirmed)
+        return fail(
+          "Your request may already have reached me. I couldn’t confirm it with the email service. Your details are still here. Please wait before sending it again, or contact me directly by email or WhatsApp.",
+          error.reason === "network" ? 504 : 502,
+          { deliveryUnconfirmed: true },
+        );
       return fail(
         "The email service is temporarily unavailable. Your details are still here. Please try again later, or contact me directly by email or WhatsApp.",
         502,

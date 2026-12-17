@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formSubmitEndpoint } from "./formsubmit";
 import { site } from "./site";
 
 // Server modules and local setup commands only. Never pass this result to a
@@ -43,7 +44,7 @@ export function readEmailConfiguration(
       configured: true as const,
       provider: "formsubmit" as const,
       recipient: site.email,
-      endpoint: `https://formsubmit.co/${encodeURIComponent(site.email).replace("%40", "@")}`,
+      endpoint: formSubmitEndpoint,
     };
   }
   if (provider !== "resend")

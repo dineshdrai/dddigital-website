@@ -79,9 +79,17 @@ try {
       page.getByText("Thank you for getting in touch.", { exact: true }),
     ).toBeVisible();
     await expect(page.locator("form")).toHaveCount(0);
+  } else if (body.formSubmitHandoff) {
+    await expect(
+      page.getByRole("form", { name: "FormSubmit verification" }),
+    ).toBeVisible();
+    await expect(page.locator("#fullName")).toHaveValue("Website delivery test");
+    process.exitCode = 1;
   } else {
     await expect(
-      page.locator(".enquiry-panel").getByRole("alert"),
+      page
+        .locator(".enquiry-panel")
+        .getByRole(body.deliveryUnconfirmed ? "status" : "alert"),
     ).toBeVisible();
     await expect(page.locator("#fullName")).toHaveValue(
       "Website delivery test",
@@ -94,6 +102,7 @@ try {
   }
   const report = {
     testedAt: new Date().toISOString(),
+    requestReference: result.request().postDataJSON()?.requestId,
     pageStatus: response?.status(),
     enquiryHttpStatus: result.status(),
     recipient: site.email,
@@ -101,6 +110,8 @@ try {
     providerEmailId: accepted ? body.emailId : undefined,
     providerHttpStatus: accepted ? body.providerHttpStatus : undefined,
     providerAcceptanceConfirmed: accepted,
+    deliveryUnconfirmed: body.deliveryUnconfirmed === true,
+    browserVerificationNeeded: body.formSubmitHandoff === true,
     inboxDeliveryConfirmed: false,
     feedback: body.message,
     browserErrors,

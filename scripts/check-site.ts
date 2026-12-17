@@ -374,8 +374,8 @@ try {
         submit.click(),
       ]);
       await expect(
-        page.locator(".enquiry-panel").getByRole("alert"),
-      ).toContainText("I couldn’t confirm your request was accepted.");
+        page.locator(".enquiry-panel").getByRole("status"),
+      ).toContainText("I couldn’t confirm delivery.");
       await expect(submit).toBeEnabled();
       await expect(page.getByLabel("Full name", { exact: false })).toHaveValue(
         "Browser Test",
@@ -383,6 +383,63 @@ try {
       await expect(page.locator("form")).toBeVisible();
       await page.unroute("**/api/enquiry");
     }
+    await page.route("**/api/enquiry", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          accepted: false,
+          formSubmitHandoff: true,
+          message: "Continue in FormSubmit to send your request.",
+        }),
+      }),
+    );
+    await submit.click();
+    const handoff = page.getByRole("form", { name: "FormSubmit verification" });
+    await expect(handoff).toBeVisible();
+    await expect(handoff).toHaveAttribute(
+      "action",
+      "https://formsubmit.co/dddigital09@gmail.com",
+    );
+    await expect(page.locator("#fullName")).toHaveValue("Browser Test");
+    let submittedFields: URLSearchParams | undefined;
+    const endpoint = "https://formsubmit.co/dddigital09@gmail.com";
+    const browserContext = page.context();
+    await browserContext.route(endpoint, async (route) => {
+      submittedFields = new URLSearchParams(route.request().postData() || "");
+      await route.fulfill({
+        contentType: "text/html",
+        body: "<h1>Simulated provider verification</h1>",
+      });
+    });
+    const [verificationPage] = await Promise.all([
+      browserContext.waitForEvent("page"),
+      handoff.getByRole("button", { name: "Continue with FormSubmit" }).click(),
+    ]);
+    await expect(
+      verificationPage.getByRole("heading", {
+        name: "Simulated provider verification",
+      }),
+    ).toBeVisible();
+    assert.equal(submittedFields?.get("name"), "Browser Test");
+    assert.equal(
+      submittedFields?.get("message"),
+      "This is an isolated local browser test.",
+    );
+    assert.equal(submittedFields?.has("_captcha"), false);
+    await expect(
+      page.getByRole("button", { name: "FormSubmit opened" }),
+    ).toBeDisabled();
+    await expect(page.getByText("Thank you for getting in touch.")).toHaveCount(
+      0,
+    );
+    await verificationPage.close();
+    await page
+      .getByLabel("Full name", { exact: false })
+      .fill("Browser Test updated");
+    await expect(handoff).toHaveCount(0);
+    await page.unroute("**/api/enquiry");
+    await browserContext.unroute(endpoint);
     await page.route("**/api/enquiry", (route) =>
       route.fulfill({
         status: 200,

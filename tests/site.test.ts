@@ -424,3 +424,53 @@ test("FormSubmit activation returns 503 and never an accepted response", async (
     else process.env.EMAIL_PROVIDER = previous;
   }
 });
+
+test("uncertain FormSubmit responses preserve the request and suppress immediate duplicates", async () => {
+  const previous = process.env.EMAIL_PROVIDER;
+  const oldFetch = global.fetch;
+  process.env.EMAIL_PROVIDER = "formsubmit";
+  try {
+    for (const error of ["timeout", "server error"]) {
+      let sends = 0;
+      global.fetch = async () => {
+        sends++;
+        if (error === "timeout")
+          throw new DOMException("Timed out", "TimeoutError");
+        return new Response("Provider error", { status: 500 });
+      };
+      const data = { ...payload, requestId: randomUUID() };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const response = await POST(request(data));
+        assert.equal(response.status, error === "timeout" ? 504 : 502);
+        const body = await response.json();
+        assert.equal(body.accepted, undefined);
+        assert.equal(body.deliveryUnconfirmed, true);
+        assert.match(body.message, /may already have reached me/);
+      }
+      assert.equal(sends, 1);
+    }
+  } finally {
+    global.fetch = oldFetch;
+    if (previous === undefined) delete process.env.EMAIL_PROVIDER;
+    else process.env.EMAIL_PROVIDER = previous;
+  }
+});
+
+test("a FormSubmit 403 offers browser verification without confirming delivery", async () => {
+  const previous = process.env.EMAIL_PROVIDER;
+  const oldFetch = global.fetch;
+  process.env.EMAIL_PROVIDER = "formsubmit";
+  global.fetch = async () => new Response("Forbidden", { status: 403 });
+  try {
+    const result = await POST(request({ ...payload, requestId: randomUUID() }));
+    const body = await result.json();
+    assert.equal(result.status, 200);
+    assert.equal(body.accepted, false);
+    assert.equal(body.formSubmitHandoff, true);
+    assert.match(body.message, /new tab/);
+  } finally {
+    global.fetch = oldFetch;
+    if (previous === undefined) delete process.env.EMAIL_PROVIDER;
+    else process.env.EMAIL_PROVIDER = previous;
+  }
+});

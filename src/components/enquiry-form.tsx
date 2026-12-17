@@ -10,10 +10,18 @@ import {
   validationErrors,
   type FieldErrors,
 } from "@/lib/enquiry-schema";
+import { formSubmitEndpoint, formSubmitFields } from "@/lib/formsubmit";
 import { site, whatsappHref } from "@/lib/site";
 const submissionFailure =
-  "I couldn’t confirm your request was accepted. Your details are still here. Please try again or contact me directly.";
-class SubmissionError extends Error {}
+  "I couldn’t confirm delivery. Your request may already have reached me, and your details are still here. Please wait before sending it again, or contact me directly.";
+class SubmissionError extends Error {
+  constructor(
+    message: string,
+    readonly deliveryUnconfirmed = false,
+  ) {
+    super(message);
+  }
+}
 type Turnstile = {
   render: (element: HTMLElement, options: Record<string, unknown>) => string;
   reset: (id: string) => void;
@@ -35,10 +43,16 @@ export function EnquiryForm({
 }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{
-    type: "error" | "success";
-    message: string;
-  } | null>(null);
+  const [status, setStatus] = useState<
+    | { type: "error" | "success" | "unconfirmed"; message: string }
+    | {
+        type: "verification";
+        message: string;
+        fields: ReturnType<typeof formSubmitFields>;
+        opened: boolean;
+      }
+    | null
+  >(null);
   const [token, setToken] = useState("");
   const tokenBox = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
@@ -46,6 +60,7 @@ export function EnquiryForm({
   const requestId = useRef("");
   const startedAt = useRef(0);
   const locked = useRef(false);
+  const handoffOpened = useRef(false);
   useEffect(() => {
     requestId.current = crypto.randomUUID();
     startedAt.current = Date.now();
@@ -67,7 +82,13 @@ export function EnquiryForm({
   }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked.current || !available || status?.type === "success") return;
+    if (
+      locked.current ||
+      !available ||
+      status?.type === "success" ||
+      status?.type === "verification"
+    )
+      return;
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
     const parsed = enquirySchema.safeParse({
@@ -112,8 +133,30 @@ export function EnquiryForm({
       const parsedResponse = enquiryResponseSchema.safeParse(
         await response.json().catch(() => null),
       );
-      if (!parsedResponse.success) throw new SubmissionError(submissionFailure);
+      if (!parsedResponse.success)
+        throw new SubmissionError(submissionFailure, true);
       const result = parsedResponse.data;
+      if (
+        response.ok &&
+        result.accepted === false &&
+        result.formSubmitHandoff
+      ) {
+        handoffOpened.current = false;
+        setStatus({
+          type: "verification",
+          message: result.message,
+          fields: formSubmitFields(
+            parsed.data,
+            `${site.url || window.location.origin}/contact`,
+          ),
+          opened: false,
+        });
+        if (widgetId.current) {
+          window.turnstile?.reset(widgetId.current);
+          setToken("");
+        }
+        return;
+      }
       if (!response.ok || result.accepted !== true) {
         setErrors(
           Object.fromEntries(
@@ -122,15 +165,15 @@ export function EnquiryForm({
             ),
           ),
         );
-        throw new SubmissionError(
-          result.message ||
-            "Your request could not be accepted. Please try again or contact me directly.",
-        );
+        throw new SubmissionError(result.message, result.deliveryUnconfirmed);
       }
       setStatus({ type: "success", message: result.message });
     } catch (error) {
       setStatus({
-        type: "error",
+        type:
+          error instanceof SubmissionError && !error.deliveryUnconfirmed
+            ? "error"
+            : "unconfirmed",
         message:
           error instanceof SubmissionError ? error.message : submissionFailure,
       });
@@ -185,14 +228,57 @@ export function EnquiryForm({
           <strong>
             {status.type === "success"
               ? "Thank you for getting in touch."
-              : "Your request needs attention."}
+              : status.type === "unconfirmed"
+                ? "Delivery confirmation is pending."
+                : status.type === "verification"
+                  ? "Finish your request in FormSubmit."
+                  : "Your request needs attention."}
           </strong>
           <p>{status.message}</p>
+          {status.type === "verification" && (
+            <form
+              action={formSubmitEndpoint}
+              method="post"
+              target="_blank"
+              rel="noopener"
+              aria-label="FormSubmit verification"
+              onSubmit={(event) => {
+                if (handoffOpened.current) {
+                  event.preventDefault();
+                  return;
+                }
+                handoffOpened.current = true;
+                setStatus({
+                  ...status,
+                  opened: true,
+                  message:
+                    "Check the FormSubmit tab for confirmation and complete any verification it asks for.",
+                });
+              }}
+            >
+              {Object.entries(status.fields).map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+              ))}
+              <button
+                type="submit"
+                className="button button-primary"
+                style={{ marginTop: 12 }}
+                disabled={status.opened}
+              >
+                {status.opened
+                  ? "FormSubmit opened"
+                  : "Continue with FormSubmit"}
+              </button>
+            </form>
+          )}
         </div>
       )}
       {status?.type !== "success" && (
         <form
           onSubmit={submit}
+          onChange={() => {
+            if (status?.type === "verification") setStatus(null);
+          }}
           noValidate
           aria-label={
             consultation ? "Free consultation request" : "Business enquiry"
@@ -344,7 +430,7 @@ export function EnquiryForm({
               <Link href="/privacy">Read the privacy information.</Link>
             </p>
             <button
-              disabled={!available || busy}
+              disabled={!available || busy || status?.type === "verification"}
               className="button button-primary form-submit"
               type="submit"
             >

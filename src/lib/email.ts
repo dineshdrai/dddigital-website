@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Enquiry } from "./enquiry-schema";
 import { site } from "./site";
 import { readEmailConfiguration } from "./email-config";
+import { enquiryType, formSubmitFields } from "./formsubmit";
 
 export function deliveryConfigured() {
   return readEmailConfiguration().configured;
@@ -25,6 +26,13 @@ export class EmailDeliveryError extends Error {
         : `${provider} could not be reached before the request timed out.`,
     );
   }
+
+  get deliveryUnconfirmed() {
+    return (
+      this.provider === "formsubmit" &&
+      (this.reason === "network" || (this.httpStatus ?? 0) >= 500)
+    );
+  }
 }
 function escapeHtml(value: string) {
   return value.replace(
@@ -40,10 +48,7 @@ function escapeHtml(value: string) {
   );
 }
 export function renderEnquiryEmail(data: Enquiry, formUrl: string) {
-  const requestType =
-    data.intent === "consultation"
-      ? "Free consultation request"
-      : "Business enquiry";
+  const requestType = enquiryType(data);
   const details: [string, string][] = [
     ["Full name", data.fullName],
     ["Email address", data.email],
@@ -91,33 +96,17 @@ export async function sendEnquiry(
   const configuration = readEmailConfiguration();
   if (!configuration.configured)
     throw new Error("Email delivery is not configured.");
-  const formatted = renderEnquiryEmail(data, formUrl);
   const body =
     configuration.provider === "resend"
       ? JSON.stringify({
           from: configuration.from,
           to: [configuration.recipient],
           reply_to: data.email,
-          ...formatted,
+          ...renderEnquiryEmail(data, formUrl),
         })
       : new URLSearchParams({
-          name: data.fullName,
-          email: data.email,
-          business_name: data.businessName || "Not provided",
-          website_or_social_link: data.website || "Not provided",
-          phone_whatsapp: data.phone || "Not provided",
-          service_of_interest: data.service,
-          message: data.message,
-          reference: data.requestId,
-          request_type:
-            data.intent === "consultation"
-              ? "Free consultation request"
-              : "Business enquiry",
-          _subject: formatted.subject,
-          _replyto: data.email,
-          _template: "table",
+          ...formSubmitFields(data, formUrl),
           _captcha: "false",
-          _url: formUrl,
         }).toString();
   const fingerprint = createHash("sha256")
     .update(configuration.provider)
@@ -178,7 +167,9 @@ export async function sendEnquiry(
     if (configuration.provider === "formsubmit") {
       const contentType = response.headers.get("content-type") || "";
       if (contentType.includes("text/html")) {
-        const acknowledgement = await response.text();
+        const acknowledgement = await response.text().catch(() => {
+          throw new EmailDeliveryError("network", undefined, "formsubmit");
+        });
         if (
           /this form needs activation|activate your form|activation email/i.test(
             acknowledgement,
@@ -254,14 +245,21 @@ export async function sendEnquiry(
       httpStatus: response.status,
     };
   })();
-  deliveries.set(fingerprint, {
+  const attempt = {
     expires: Date.now() + 10 * 60 * 1000,
     promise,
-  });
+  };
+  deliveries.set(fingerprint, attempt);
   try {
     return await promise;
   } catch (error) {
-    deliveries.delete(fingerprint);
+    if (error instanceof EmailDeliveryError && error.deliveryUnconfirmed) {
+      // FormSubmit may have sent the email before its response was lost.
+      // Hold identical retries briefly instead of sending a second copy.
+      attempt.expires = Date.now() + 2 * 60 * 1000;
+    } else {
+      deliveries.delete(fingerprint);
+    }
     throw error;
   }
 }
