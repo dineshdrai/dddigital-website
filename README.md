@@ -152,7 +152,14 @@ To use a real scheduler, set `NEXT_PUBLIC_BOOKING_URL` to its full HTTPS URL. Re
 
 ## Blog editing and publishing
 
-Articles are plain Markdown files in `content/blog`. Each filename must match its slug. Required metadata:
+The blog reads from a SQLite-compatible database. The four guides in `content/blog` seed a local database on the first run. Editing the seed files alone does not change existing database records.
+
+### Add or edit a guide
+
+1. Write your article in a Markdown file using the front matter below. Use `##` for sections and `###` for subsections. Open with a short introduction, include examples and practical steps, and close with an action the reader can take.
+2. Save the file with `npm run blog -- save path/to/article.md`. A new slug adds an article. An existing slug updates the article at that URL, including its publication status.
+3. Run `npm run blog -- list` to see your articles. To edit an existing guide, export it with `npm run --silent blog -- export article-slug > article.md`, edit it, then save it with the command above.
+4. Use `npm run blog -- publish article-slug` when ready or `npm run blog -- unpublish article-slug` to take it offline. Keep the same slug when you edit an article so existing links keep working.
 
 ```yaml
 ---
@@ -160,24 +167,23 @@ title: "Your article title"
 slug: "your-article-slug"
 category: "AI Marketing"
 excerpt: "A brief, useful description."
-date: "2026-11-26"
+date: "2026-12-20"
 published: false
+image: "/blog/ai-workflow.webp"
+imageAlt: "Illustration of a three-step AI drafting workflow"
 ---
 ```
 
-Available categories: AI Marketing, Digital Marketing, Meta Ads, Email Marketing. The date must be a real ISO date and is used for display and sitemap metadata. Reading time is calculated from article text at 200 words per minute.
+Use one of AI Marketing, Digital Marketing, Meta Ads, or Email Marketing. Use a date in `YYYY-MM-DD` format. Public routes, search, related articles, and the sitemap include only published articles whose dates have arrived in UTC. For a local draft preview, set `BLOG_DRAFT_PREVIEWS=true` in `.env.local` and open `/blog/your-article-slug` in development. Use a public HTTPS image URL for a new cover on a running hosted site. Images stored in `public/blog` ship with a site deployment.
 
-The three starter articles are **drafts** (`published: false`). Public listing, search, related articles, and sitemap include only published articles with dates no later than today (UTC). Draft URLs return 404 in production, even if draft previews are enabled. An honest public empty state appears until an article is published.
+### Manage the hosted blog
 
-For a local draft preview, set `BLOG_DRAFT_PREVIEWS=true` in `.env.local`, run `npm run dev`, and visit:
+Local development uses `.blog.sqlite`. A serverless deployment without a remote database uses the built-in guide snapshot. Connect a persistent libSQL database, such as Turso Cloud, for editing and publishing updates without redeploying the website.
 
-- `/blog/start-using-ai-in-marketing`
-- `/blog/prepare-for-facebook-instagram-ads`
-- `/blog/email-marketing-enquiries-to-customers`
-
-These pages display a draft banner and noindex metadata. They remain absent from the listing and sitemap. Preview mode cannot be enabled in a production build. Review the writing and actual publication date, set `published: true`, then rebuild to publish. Production deployment is a separate action.
-
-The article renderer supports readable headings, lists, links, and Markdown tables through GFM. Raw HTML is not executed. Add another relevant published article in the same category to populate the related articles section automatically.
+1. Create a libSQL database and provision separate read and write credentials.
+2. Locally, put `BLOG_DATABASE_URL` and `BLOG_DATABASE_WRITE_TOKEN` in your ignored `.env.local`. Run `npm run blog -- seed` once to create the table and add the four guides. Seeding skips existing slugs.
+3. In Vercel, set `BLOG_DATABASE_URL` and `BLOG_DATABASE_READ_TOKEN` for the intended environment, then deploy. Keep the write token on your publishing machine. If using the same database to run the site locally, add the read token to `.env.local` as well.
+4. Use the editing commands above from your publishing machine. Changes take effect on new requests. Refresh an open listing after publishing, unpublishing, or editing a guide.
 
 ## Domain and SEO
 
@@ -193,7 +199,7 @@ This project has **not** been deployed. When you decide to publish:
 2. Add the production environment variables in the host's settings. Public variables are embedded at build time; set `EMAIL_PROVIDER=formsubmit` for the selected provider.
 3. Install with `npm ci`, run the checks, and run `npm run build`. For a Node host, run `npm start` behind HTTPS with a reverse proxy to localhost port 3000. Set `PORT` if needed. Use the platform's native Next.js settings on managed hosts.
 4. Verify the domain, FormSubmit activation, optional spam protection hostnames, provider acceptance **and inbox receipt**, WhatsApp number, scheduler, privacy text, canonical URLs, sitemap, mobile layouts, and navigation on the live origin.
-5. Publish articles only after review. No starter draft should be made public automatically.
+5. Verify the published blog listing, article URLs, and sitemap. Connect the hosted blog database for editorial updates between deployments.
 
 No secrets are needed to browse or build locally. Confirm FormSubmit activation and inbox receipt before launch. Actual scheduler bookings cannot be tested without a real scheduler URL.
 
@@ -209,7 +215,7 @@ Edit `src/components/playful-growth.tsx` for the spark messages and pointer inte
 
 `npm run test:browser` runs Playwright against an already-running server (default `http://127.0.0.1:3000`). It uses installed Google Chrome by default; set `PLAYWRIGHT_CHANNEL` for another installed compatible browser. The script checks all pages at 375, 768, 1024, and 1440 pixels, overflow, main CTA destinations, internal routes/anchors, mobile menu, keyboard access, accessibility rules, and form behaviour. Screenshots are saved under ignored `test-results/`.
 
-Use `BASE_URL` to target another local port. Use `CHECK_DRAFTS=true` when testing `npm run dev` with local draft previews enabled. Use `CHECK_FORM_CONNECTED=false` while awaiting Resend credentials. On an isolated server with nonfunctional test-only Resend credentials, the enabled form is checked by default, with every valid browser submission intercepted. These fixtures exercise validation, duplicate prevention, provider setup errors, failure retention and accepted-only success without sending email. Set `CHECK_FORM_CONNECTED=false` only to check a deliberately unavailable form. Fixtures are not evidence of real email delivery.
+Use `BASE_URL` to target another local port. Use `CHECK_FORM_CONNECTED=false` while awaiting Resend credentials. On an isolated server with nonfunctional test-only Resend credentials, the enabled form is checked by default, with every valid browser submission intercepted. These fixtures exercise validation, duplicate prevention, provider setup errors, failure retention and accepted-only success without sending email. Set `CHECK_FORM_CONNECTED=false` only to check a deliberately unavailable form. Fixtures are not evidence of real email delivery.
 
 ## Current verification
 

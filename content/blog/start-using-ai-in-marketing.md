@@ -3,8 +3,10 @@ title: "How Small Businesses Can Start Using AI in Their Marketing"
 slug: "start-using-ai-in-marketing"
 category: "AI Marketing"
 excerpt: "A practical way to choose your first AI task, give useful instructions, and review the results with your customers in mind."
-date: "2026-11-26"
-published: false
+date: "2026-12-20"
+published: true
+image: "/blog/ai-workflow.webp"
+imageAlt: "Illustration of a three-step AI drafting workflow"
 ---
 
 AI can be useful in a small business without becoming another complicated project. A sensible starting point is a task you already do regularly, understand well, and can review yourself.

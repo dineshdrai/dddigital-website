@@ -2,12 +2,7 @@ import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { enquirySchema } from "../src/lib/enquiry-schema";
-import {
-  getAllPosts,
-  getPost,
-  getPostSummaries,
-  getPublishedPosts,
-} from "../src/lib/posts";
+import { getPost, getPublishedPosts } from "../src/lib/posts";
 import {
   EmailDeliveryError,
   renderEnquiryEmail,
@@ -47,19 +42,21 @@ test("shared validation rejects unsafe links, missing fields, and spam", () => {
       false,
     );
 });
-test("starter articles are valid, readable drafts and never publicly exposed", () => {
-  const posts = getAllPosts();
-  assert.equal(posts.length, 3);
-  for (const post of posts) {
-    assert.ok(post.content.length > 1500);
-    assert.ok(post.readingTime >= 2);
-    assert.equal(post.published, false);
-    assert.equal(getPost(post.slug), undefined);
-    assert.ok(getPost(post.slug, true));
+test("published guides have covers and span the four topics", async () => {
+  const posts = await getPublishedPosts();
+  for (const category of [
+    "AI Marketing",
+    "Digital Marketing",
+    "Meta Ads",
+    "Email Marketing",
+  ]) {
+    assert.ok(posts.some((post) => post.category === category));
   }
-  assert.deepEqual(getPublishedPosts(), []);
-  assert.deepEqual(getPostSummaries(), []);
-  assert.equal(getPost("../../.env"), undefined);
+  const guide = await getPost("start-using-ai-in-marketing");
+  assert.ok(guide);
+  assert.ok(guide.content.includes("Review before publishing"));
+  assert.ok(guide.imageAlt);
+  assert.equal(await getPost("../../.env"), undefined);
 });
 test("basic rate limit expires and rejects repeated attempts", () => {
   for (let i = 0; i < 5; i++)

@@ -3,12 +3,12 @@ import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const base = process.env.BASE_URL || "http://127.0.0.1:3000";
-const drafts = process.env.CHECK_DRAFTS === "true";
 const connected = process.env.CHECK_FORM_CONNECTED !== "false";
-const draftSlugs = [
+const articleSlugs = [
   "start-using-ai-in-marketing",
   "prepare-for-facebook-instagram-ads",
   "email-marketing-enquiries-to-customers",
+  "plan-your-marketing-around-enquiries",
 ];
 const browser = await chromium.launch({
   channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
@@ -182,58 +182,92 @@ try {
     "PASS keyboard navigation, mobile menu and consultation request flow",
   );
   await page.goto(`${base}/blog`);
-  await page.getByRole("button", { name: "Meta Ads", exact: true }).click();
-  assert.equal(
-    await page
-      .getByRole("button", { name: "Meta Ads", exact: true })
-      .getAttribute("aria-pressed"),
-    "true",
-  );
-  await page.getByRole("searchbox").fill("nonexistent topic");
-  await page.getByRole("button", { name: "Clear filters" }).click();
-  assert.equal(await page.getByRole("searchbox").inputValue(), "");
-  for (const slug of draftSlugs) {
+  const cards = page.locator(".article-card");
+  await expect(cards).toHaveCount(4);
+  for (const category of [
+    "AI Marketing",
+    "Digital Marketing",
+    "Meta Ads",
+    "Email Marketing",
+  ]) {
+    await page.getByRole("button", { name: category, exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: category, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first().locator(".article-category")).toHaveText(
+      category,
+    );
+  }
+  const search = page.getByRole("searchbox");
+  await search.fill("private information");
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByText("No articles match your filters.")).toBeVisible();
+  await page.getByRole("button", { name: "All Topics" }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Using AI");
+  for (const term of ["facebook", "follow-up journey", "digital marketing"]) {
+    await search.fill(term);
+    await expect(cards).not.toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Clear Filters" }).click();
+  await expect(search).toHaveValue("");
+  await expect(cards).toHaveCount(4);
+  await page
+    .getByRole("link", { name: /Read More: How Small Businesses/ })
+    .click();
+  await expect(page).toHaveURL(/start-using-ai-in-marketing$/);
+  for (const slug of articleSlugs) {
     const response = await page.goto(`${base}/blog/${slug}`);
-    assert.equal(response?.status(), drafts ? 200 : 404);
-    if (drafts) {
-      assert.ok(
-        await page
-          .getByText("Local draft preview.", { exact: true })
-          .isVisible(),
+    assert.equal(response?.status(), 200);
+    const toc = page.getByRole("navigation", { name: "Table of contents" });
+    const anchor = toc.getByRole("link").first();
+    const id = await anchor.getAttribute("href");
+    await anchor.click();
+    assert.ok(page.url().endsWith(id!));
+    await expect(page.locator(id!)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Related articles" }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Share this article" })
+        .getByRole("link"),
+    ).toHaveCount(4);
+    const cover = page.locator(".article-cover img");
+    await cover.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        cover.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    const a11y = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    assert.deepEqual(
+      a11y.violations.map((v) => v.id),
+      [],
+      `article a11y ${slug}`,
+    );
+    for (const width of [375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+        true,
       );
-      assert.match(
-        (await page.locator('meta[name="robots"]').getAttribute("content")) ||
-          "",
-        /noindex/,
-      );
-      const a11y = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-        .analyze();
-      assert.deepEqual(
-        a11y.violations.map((v) => v.id),
-        [],
-        `article a11y ${slug}`,
-      );
-      for (const width of [375, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        assert.equal(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= window.innerWidth,
-          ),
-          true,
-        );
-      }
-      await page.screenshot({
-        path: `test-results/article-${slug}.png`,
-        fullPage: true,
-      });
     }
   }
+  assert.equal(
+    (await page.goto(`${base}/blog/unknown-article-slug`))?.status(),
+    404,
+  );
   const unknown = await page.goto(`${base}/does-not-exist`);
   assert.equal(unknown?.status(), 404);
   assert.ok(await page.getByRole("link", { name: "Back to Home" }).isVisible());
   const sitemap = await (await page.request.get(`${base}/sitemap.xml`)).text();
-  for (const slug of draftSlugs) assert.ok(!sitemap.includes(slug));
+  for (const slug of articleSlugs) assert.ok(sitemap.includes(slug));
   assert.equal(
     (await page.request.get(`${base}/opengraph-image`)).status(),
     200,
@@ -462,7 +496,7 @@ try {
   }
   assert.deepEqual(errors, [], "no browser runtime errors");
   console.log(
-    `PASS keyboard, menu, booking flow, blog filters, ${drafts ? "draft previews" : "draft exclusion"}, sitemap, assets and form server validation`,
+    `PASS keyboard, menu, booking flow, blog filters, article navigation, sitemap, assets and form server validation`,
   );
 } catch (error) {
   await page.screenshot({ path: "test-results/failure.png", fullPage: true });

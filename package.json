@@ -16,20 +16,28 @@
     "email:test": "tsx scripts/test-email.ts",
     "format": "prettier --write src content tests scripts *.ts *.json *.mjs README.md",
     "test:form:live": "tsx scripts/check-live-form.ts",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "blog": "tsx scripts/blog.ts",
+    "predev": "npm run blog -- bootstrap",
+    "prebuild": "NODE_ENV=production npm run blog -- bootstrap",
+    "pretest": "npm run blog -- bootstrap"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "latest",
     "@fontsource-variable/manrope": "latest",
+    "@libsql/client": "^0.18.0",
     "@next/env": "^16.4.6",
     "gray-matter": "latest",
     "lucide-react": "latest",
+    "mdast-util-to-string": "^4.0.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "latest",
     "remark-gfm": "latest",
+    "remark-parse": "^11.0.0",
     "server-only": "latest",
+    "unified": "^11.0.5",
     "zod": "latest"
   },
   "devDependencies": {

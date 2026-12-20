@@ -2,18 +2,23 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Search } from "lucide-react";
+import { ArticleCard } from "@/components/article-card";
 import { categories } from "@/lib/site";
 import type { PostSummary } from "@/lib/posts";
-export function BlogList({ posts }: { posts: PostSummary[] }) {
-  const [category, setCategory] = useState("All topics");
+
+const allTopics = "All Topics";
+type SearchablePost = PostSummary & { searchText: string };
+
+export function BlogList({ posts }: { posts: SearchablePost[] }) {
+  const [category, setCategory] = useState<string>(allTopics);
   const [query, setQuery] = useState("");
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filtered = posts.filter(
     (post) =>
-      (category === "All topics" || post.category === category) &&
-      `${post.title} ${post.excerpt}`
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()),
+      (category === allTopics || post.category === category) &&
+      terms.every((term) => post.searchText.includes(term)),
   );
+
   return (
     <>
       <div className="blog-tools">
@@ -22,9 +27,10 @@ export function BlogList({ posts }: { posts: PostSummary[] }) {
           role="group"
           aria-label="Filter articles by category"
         >
-          {["All topics", ...categories].map((item) => (
+          {[allTopics, ...categories].map((item) => (
             <button
               key={item}
+              type="button"
               className="filter-chip"
               aria-pressed={item === category}
               onClick={() => setCategory(item)}
@@ -33,83 +39,62 @@ export function BlogList({ posts }: { posts: PostSummary[] }) {
             </button>
           ))}
         </div>
-        <div className="search-field">
-          <label htmlFor="article-search" className="sr-only">
-            Search published articles
-          </label>
-          <Search size={18} aria-hidden="true" />
-          <input
-            type="search"
-            id="article-search"
-            placeholder="Search articles"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+        <div className="blog-search-controls">
+          <div className="search-field">
+            <label htmlFor="article-search" className="sr-only">
+              Search published articles
+            </label>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              id="article-search"
+              placeholder="Search articles"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <button
+            type="button"
+            className="filter-chip clear-blog-filters"
+            onClick={() => {
+              setCategory(allTopics);
+              setQuery("");
+            }}
+          >
+            Clear Filters
+          </button>
         </div>
       </div>
-      <div aria-live="polite" aria-atomic="true">
-        <span className="sr-only">{filtered.length} articles found.</span>
-        {filtered.length ? (
-          <div className="blog-grid">
-            {filtered.map((post) => (
-              <ArticleCard key={post.slug} post={post} />
-            ))}
-          </div>
-        ) : (
-          <div className="empty-blog">
-            <BookOpen size={36} strokeWidth={1.3} aria-hidden="true" />
-            <h2>
-              {posts.length
-                ? "No articles match just yet."
-                : "Practical insights are on the way."}
-            </h2>
-            <p>
-              {posts.length
-                ? "Try a different topic or a shorter search to find something useful."
-                : "Simple guides to AI, ads, and email follow-up will appear here once published. Need a plan for your own business? Start with a free consultation."}
-            </p>
-            {category !== "All topics" || query ? (
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={() => {
-                  setCategory("All topics");
-                  setQuery("");
-                }}
-              >
-                Clear filters
-              </button>
-            ) : (
-              <Link href="/services" className="text-link">
-                Explore how I can help
-                <span className="link-mark" aria-hidden="true">
-                  +
-                </span>
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
+      <p className="sr-only" role="status">
+        {filtered.length} {filtered.length === 1 ? "article" : "articles"}{" "}
+        found.
+      </p>
+      {filtered.length ? (
+        <div className="blog-grid">
+          {filtered.map((post) => (
+            <ArticleCard key={post.slug} post={post} />
+          ))}
+        </div>
+      ) : (
+        <div className="empty-blog">
+          <BookOpen size={36} strokeWidth={1.3} aria-hidden="true" />
+          <h2>
+            {posts.length
+              ? "No articles match your filters."
+              : "Practical insights are on the way."}
+          </h2>
+          <p>
+            {posts.length
+              ? "Try a different topic, shorten your search, or clear your filters."
+              : "Guides to AI, ads, and email follow-up will appear here once published."}
+          </p>
+          {!posts.length && (
+            <Link href="/services" className="text-link">
+              Explore how I can help
+            </Link>
+          )}
+        </div>
+      )}
     </>
-  );
-}
-export function ArticleCard({ post }: { post: PostSummary }) {
-  return (
-    <Link className="article-card" href={`/blog/${post.slug}`}>
-      <span className="article-category">{post.category}</span>
-      <h2>{post.title}</h2>
-      <p>{post.excerpt}</p>
-      <div className="article-meta">
-        <time dateTime={post.date}>
-          {new Intl.DateTimeFormat("en", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-            timeZone: "UTC",
-          }).format(new Date(post.date))}
-        </time>
-        <span>{post.readingTime} min read</span>
-      </div>
-    </Link>
   );
 }

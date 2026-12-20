@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { openSync, closeSync, mkdirSync, writeFileSync } from "node:fs";
 import { createConnection } from "node:net";
@@ -40,6 +40,10 @@ try {
       throw new Error(
         `Port 3000 is occupied but the website is not ready. Check ${logPath}. No existing process was stopped.`,
       );
+    execFileSync("npm", ["run", "blog", "--", "bootstrap"], {
+      cwd: root,
+      stdio: "inherit",
+    });
     const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
     mkdirSync(output, { recursive: true });
     const log = openSync(logPath, "a", 0o600);

@@ -3,8 +3,10 @@ title: "How Email Marketing Helps Turn Enquiries into Customers"
 slug: "email-marketing-enquiries-to-customers"
 category: "Email Marketing"
 excerpt: "Build a useful follow-up journey that answers questions, earns trust, and helps interested people take the next step."
-date: "2026-11-26"
-published: false
+date: "2026-12-20"
+published: true
+image: "/blog/email-follow-up.webp"
+imageAlt: "Two email envelopes connected by a follow-up sequence"
 ---
 
 Not everyone who enquires is ready to buy immediately. Some people need to compare options, understand your service, or discuss the decision with someone else.

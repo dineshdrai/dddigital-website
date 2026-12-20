@@ -3,8 +3,10 @@ title: "What to Prepare Before Running Facebook and Instagram Ads"
 slug: "prepare-for-facebook-instagram-ads"
 category: "Meta Ads"
 excerpt: "Get clear on your offer, audience, enquiry journey, and follow-up before you spend money on advertising."
-date: "2026-11-26"
-published: false
+date: "2026-12-20"
+published: true
+image: "/blog/meta-campaign.webp"
+imageAlt: "Two sample ad layouts in a campaign workspace"
 ---
 
 Facebook and Instagram advertising can put your business in front of potential customers. But launching a campaign is only one part of the work. A clear offer and a reliable follow-up process help give that attention a useful next step.

@@ -1306,6 +1306,7 @@ fieldset {
   border: 1px solid #cdd8ce;
   background: transparent;
   border-radius: 25px;
+  min-height: 44px;
   padding: 9px 17px;
   font-size: 0.8rem;
   color: var(--muted);
@@ -1361,19 +1362,105 @@ fieldset {
 }
 .blog-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 25px;
 }
 .article-card {
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #fffefb;
+}
+.article-card-media,
+.article-cover {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  background: #e8f0e3;
+}
+.article-card-media img,
+.article-cover img {
+  object-fit: cover;
+}
+.article-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(20px, 2.5vw, 28px);
+}
+.article-more {
+  margin-top: auto;
+  padding-top: 12px;
+  min-height: 44px;
+}
+.blog-search-controls {
+  display: flex;
+  flex: 1 1 300px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.clear-blog-filters {
+  min-height: 44px;
+}
+.article-cover {
+  margin-top: 26px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.article-author,
+.article-toc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(18px, 4vw, 28px);
+  background: #eef3e9;
+}
+.article-author {
+  margin-top: 42px;
+}
+.article-toc {
+  margin-bottom: 32px;
+}
+.article-body .article-toc h2,
+.article-body .article-author h2,
+.article-body .article-share h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+.article-toc ol {
+  margin-block: 12px 0;
+}
+.article-toc-subheading {
+  margin-inline-start: 18px;
+}
+.article-body [id] {
+  scroll-margin-top: 120px;
+}
+.article-body {
+  overflow-wrap: anywhere;
+}
+.article-share {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.article-share h2 {
+  flex-basis: 100%;
+}
+.article-share a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .article-card:hover {
   border-color: #8aac91;
 }
-.article-card h2 {
+.article-card h2,
+.article-card h3 {
   font-size: 1.4rem;
   margin-block: 17px;
   letter-spacing: -0.03em;
@@ -2271,9 +2358,6 @@ fieldset {
   }
   .blog-grid {
     grid-template-columns: 1fr;
-  }
-  .article-card {
-    padding: 25px;
   }
   .article-header {
     padding-block: 35px;

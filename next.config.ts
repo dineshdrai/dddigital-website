@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  serverExternalPackages: ["@libsql/client"],
+  outputFileTracingIncludes: {
+    "/blog": ["./.blog.sqlite"],
+    "/blog/*": ["./.blog.sqlite"],
+    "/sitemap.xml": ["./.blog.sqlite"],
+  },
   poweredByHeader: false,
   async headers() {
     return [
