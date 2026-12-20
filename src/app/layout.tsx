@@ -69,7 +69,8 @@ export default function RootLayout({
         </main>
         <Footer />
         <MotionEffects />
-        {process.env.NODE_ENV === "production" && <Analytics />}
+        {process.env.NODE_ENV === "production" &&
+          process.env.GA4_CONTAINER_READY === "true" && <Analytics />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

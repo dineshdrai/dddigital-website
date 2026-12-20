@@ -4,13 +4,14 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-const preferenceKey = "ddd-analytics-consent";
-const containerId = "GTM-KWHGNRP5";
-const measurementId = "G-J93HV2JWFP";
+const preferenceKey = "ddd-analytics-consent-v2";
+const containerId = "GTM-MN7FBJLL";
+const measurementId = "G-5QV8QME0JT";
+const disableKey = `ga-disable-${measurementId}` as const;
 type Preference = "accepted" | "declined";
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[];
-  "ga-disable-G-J93HV2JWFP"?: boolean;
+  [disableKey]?: boolean;
 };
 
 export function Analytics() {
@@ -38,53 +39,58 @@ export function Analytics() {
   }, []);
 
   useEffect(() => {
-    if (preference !== "accepted" || !pathname) return;
+    if (preference !== "accepted" || started.current) return;
+    started.current = true;
     const analytics = window as AnalyticsWindow;
     const layer = (analytics.dataLayer ??= []);
-    if (!started.current) {
-      started.current = true;
-      analytics["ga-disable-G-J93HV2JWFP"] = false;
-      // Google expects consent commands as arguments objects.
-      Reflect.apply(
-        function () {
+    analytics[disableKey] = false;
 
-          // eslint-disable-next-line prefer-rest-params -- Google needs an arguments object.
-          layer.push(arguments);
-        },
-        undefined,
-        [
-          "consent",
-          "default",
-          {
-            analytics_storage: "granted",
-            ad_storage: "denied",
-            ad_user_data: "denied",
-            ad_personalization: "denied",
-          },
-        ],
-      );
-      layer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-      queueMicrotask(() => setTagReady(true));
+    // Google reads commands from the data layer as arguments objects.
+    function pushCommand() {
+      // eslint-disable-next-line prefer-rest-params -- Google needs an arguments object.
+      layer.push(arguments);
     }
+    Reflect.apply(pushCommand, undefined, [
+      "consent",
+      "default",
+      {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    ]);
+    Reflect.apply(pushCommand, undefined, [
+      "set",
+      { allow_google_signals: false, allow_ad_personalization_signals: false },
+    ]);
+    layer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    queueMicrotask(() => setTagReady(true));
+  }, [preference]);
+
+  useEffect(() => {
+    if (preference !== "accepted" || !tagReady || !pathname) return;
     const location = window.location.origin + pathname;
     if (previousPage.current === location) return;
-    layer.push({
+    let referrer = previousPage.current;
+    if (!referrer && document.referrer) {
+      try {
+        referrer = new URL(document.referrer).origin;
+      } catch {
+        referrer = null;
+      }
+    }
+    (window as AnalyticsWindow).dataLayer?.push({
       event: "ddd_page_view",
-      measurement_id: measurementId,
       page_location: location,
-      page_title: document.title,
-      page_referrer:
-        previousPage.current ||
-        (() => {
-          try {
-            return new URL(document.referrer).origin;
-          } catch {
-            return "";
-          }
-        })(),
+      // Dynamic article metadata can stream in after the page heading.
+      page_title:
+        document.querySelector("main h1")?.textContent?.trim() ||
+        document.title,
+      page_referrer: referrer ?? "",
     });
     previousPage.current = location;
-  }, [pathname, preference]);
+  }, [pathname, preference, tagReady]);
 
   function choose(value: Preference) {
     try {
@@ -92,14 +98,14 @@ export function Analytics() {
     } catch {
       setStorageError(true);
       if (value === "declined") {
-        (window as AnalyticsWindow)["ga-disable-G-J93HV2JWFP"] = true;
+        (window as AnalyticsWindow)[disableKey] = true;
         setPreference(value);
       }
       return;
     }
     setPreference(value);
     if (value === "declined") {
-      (window as AnalyticsWindow)["ga-disable-G-J93HV2JWFP"] = true;
+      (window as AnalyticsWindow)[disableKey] = true;
       if (started.current) window.location.reload();
     }
   }

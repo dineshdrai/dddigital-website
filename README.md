@@ -1,6 +1,6 @@
 # Dinesh D Digital
 
-A local-first personal portfolio and lead generation website for Dinesh Dewan Rai. Built with Next.js App Router, TypeScript, Tailwind CSS, and locally served variable fonts. No analytics or tracking pixels. Nothing has been deployed.
+A local-first personal portfolio and lead generation website for Dinesh Dewan Rai. Built with Next.js App Router, TypeScript, Tailwind CSS, and locally served variable fonts. Analytics loads only when enabled and a visitor opts in.
 
 ## Run and preview
 
@@ -207,7 +207,7 @@ No secrets are needed to browse or build locally. Confirm FormSubmit activation 
 
 The site uses one-time scroll reveals, gently floating hero cards, a pointer-responsive illustration, paper-style card interactions, hand-drawn accents, and a small “Try a little spark” button. The spark button works with a mouse, touch, and keyboard and announces its short message to screen readers.
 
-Visitors can pause movement with the fixed pause control (an icon on phones). The site automatically respects `prefers-reduced-motion`, including preference changes while browsing. Content starts visible in the server-rendered HTML; JavaScript only prepares off-screen elements for reveal. No scrolling is intercepted, and there are no animation libraries or tracking scripts.
+Visitors can pause movement with the fixed pause control (an icon on phones). The site automatically respects `prefers-reduced-motion`, including preference changes while browsing. Content starts visible in the server-rendered HTML; JavaScript only prepares off-screen elements for reveal. No scrolling is intercepted, and the site uses no animation libraries.
 
 Edit `src/components/playful-growth.tsx` for the spark messages and pointer interaction, `src/components/motion-effects.tsx` for scroll reveals and the pause control, and the final section of `src/app/globals.css` for visual details. Run `npm run test:motion` against the local server to verify pointer response, keyboard use, pause/resume, reduced motion, navigation, mobile widths, and visibility without JavaScript. Set `BASE_URL` to test a different local port.
 
@@ -228,3 +228,14 @@ No form markup, logo, layout, navigation, blog publication status or animations 
 ## Logo colour edit
 
 The built-in image editing tool produced the teal PNG from the supplied logo. Prompt: “Replace all gold/yellow/brown details with solid teal #126A5D; preserve the logo design, lettering, layout, and transparent background.” The SVG wrapper then normalises the edited coloured areas to the exact sRGB brand value for consistent rendering. Both final assets are in `public/brand/`; the original file on your Desktop is unchanged.
+
+
+## Google Analytics
+
+The site uses GTM-MN7FBJLL to load the Google tag for G-5QV8QME0JT after analytics consent. The root layout covers public routes and future articles. The app pushes one `ddd_page_view` event on initial load and each pathname transition. The container forwards that event to GA4. The event excludes query strings and fragments.
+
+1. In Tag Manager, configure one Google tag for G-5QV8QME0JT on Initialization – All Pages, with `send_page_view` set to Boolean `false`. Configure one GA4 Event tag for the same ID with event name `page_view`, triggered by the custom event `ddd_page_view`. Map the three event parameters `page_location`, `page_title`, and `page_referrer` to matching Data Layer Variables. Use `analytics_storage` as an additional consent requirement for the tags. Publish the container after reviewing and removing competing page-view triggers for this stream.
+2. In GA4, open Admin → Data Streams → your web stream. Turn off Enhanced measurement for this page-view-only setup, including automatic history-based page views and Form interactions. In the Google tag settings, turn off Allow user-provided data capabilities, including automatic detection. Keep Google signals and ads personalisation off. Review all published GTM tags to confirm they fit the site's analytics consent.
+3. Once those settings are verified, set the server-side Vercel Production variable `GA4_CONTAINER_READY=true` and redeploy. The consent banner lets visitors opt in. They can withdraw through Privacy. Keep the variable off on production until the container is ready.
+4. In a clean browser session, connect the live site in Google Tag Assistant. Confirm the container is absent before consent. Click Allow analytics, then visit Home, Services, Blog, and an article without refreshing, and go Back. Check for one `page_view` per transition for G-5QV8QME0JT. Inspect `page_location` for the expected URLs. In GA4 Admin → DebugView, confirm receipt, then check Reports → Realtime.
+5. On Privacy, select Decline analytics. The page reloads and the tag should stay absent during subsequent navigation.

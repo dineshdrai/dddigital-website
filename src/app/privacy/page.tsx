@@ -66,11 +66,12 @@ export default function Privacy() {
           </p>
           <h2>Cookies, fonts, and analytics</h2>
           <p>
-            If you allow analytics, Google Analytics measures page visits and
-            navigation. Google may use cookies and process browser and device
-            information. Your choice is saved in your browser and can be changed
-            under Analytics preferences on this page. Fonts are served locally.
-            Hosting and spam protection services may process technical data.
+            When analytics is enabled and you allow it, Google Analytics
+            measures page visits and navigation. Google may use cookies and
+            process browser and device information. Your choice is saved in your
+            browser and can be changed under Analytics preferences on this page.
+            Fonts are served locally. Hosting and spam protection services may
+            process technical data.
           </p>
           <h2>External services</h2>
           <p>
