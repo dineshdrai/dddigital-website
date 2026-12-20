@@ -66,10 +66,11 @@ export default function Privacy() {
           </p>
           <h2>Cookies, fonts, and analytics</h2>
           <p>
-            This website does not add advertising pixels or analytics. Fonts are
-            served with the website. Hosting providers and any enabled spam
-            protection service may process technical data to run and protect the
-            website.
+            If you allow analytics, Google Analytics measures page visits and
+            navigation. Google may use cookies and process browser and device
+            information. Your choice is saved in your browser and can be changed
+            under Analytics preferences on this page. Fonts are served locally.
+            Hosting and spam protection services may process technical data.
           </p>
           <h2>External services</h2>
           <p>
