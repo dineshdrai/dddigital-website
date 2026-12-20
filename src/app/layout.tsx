@@ -4,6 +4,7 @@ import "@fontsource-variable/manrope";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { Analytics } from "@/components/analytics";
 import { MotionEffects } from "@/components/motion-effects";
 import { services, site } from "@/lib/site";
 export const metadata: Metadata = {
@@ -68,6 +69,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <MotionEffects />
+        {process.env.NODE_ENV === "production" && <Analytics />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
