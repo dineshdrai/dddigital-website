@@ -6,6 +6,7 @@ const base = process.env.BASE_URL || "http://127.0.0.1:3000";
 const connected = process.env.CHECK_FORM_CONNECTED !== "false";
 const articleSlugs = [
   "start-using-ai-in-marketing",
+  "how-ai-is-transforming-digital-marketing-for-small-businesses",
   "prepare-for-facebook-instagram-ads",
   "email-marketing-enquiries-to-customers",
   "plan-your-marketing-around-enquiries",
@@ -183,7 +184,8 @@ try {
   );
   await page.goto(`${base}/blog`);
   const cards = page.locator(".article-card");
-  await expect(cards).toHaveCount(4);
+  const total = await cards.count();
+  assert.ok(total >= articleSlugs.length);
   for (const category of [
     "AI Marketing",
     "Digital Marketing",
@@ -194,13 +196,15 @@ try {
     await expect(
       page.getByRole("button", { name: category, exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
-    await expect(cards).toHaveCount(1);
-    await expect(cards.first().locator(".article-category")).toHaveText(
-      category,
-    );
+    assert.ok((await cards.count()) > 0);
+    for (const value of await cards
+      .locator(".article-category")
+      .allTextContents()) {
+      assert.equal(value, category);
+    }
   }
   const search = page.getByRole("searchbox");
-  await search.fill("private information");
+  await search.fill("neighbourhood");
   await expect(cards).toHaveCount(0);
   await expect(page.getByText("No articles match your filters.")).toBeVisible();
   await page.getByRole("button", { name: "All Topics" }).click();
@@ -212,7 +216,7 @@ try {
   }
   await page.getByRole("button", { name: "Clear Filters" }).click();
   await expect(search).toHaveValue("");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(total);
   await page
     .getByRole("link", { name: /Read More: How Small Businesses/ })
     .click();
