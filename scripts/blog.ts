@@ -25,6 +25,24 @@ function readMarkdown(file: string) {
   return post;
 }
 
+async function writePosts(
+  db: ReturnType<typeof openBlogDatabase>,
+  statements: ReturnType<typeof postWriteStatement>[],
+) {
+  const tx = await db.transaction("write");
+  try {
+    await tx.execute(createPostsTable);
+    const { rows } = await tx.execute("PRAGMA table_info(posts)");
+    if (!rows.some((column) => column.name === "author")) {
+      await tx.execute("ALTER TABLE posts ADD COLUMN author TEXT");
+    }
+    await tx.batch(statements);
+    await tx.commit();
+  } finally {
+    tx.close();
+  }
+}
+
 async function manageBlog() {
   if (command === "bootstrap" && process.env.BLOG_DATABASE_URL?.trim()) return;
   if (
@@ -56,7 +74,7 @@ async function manageBlog() {
             false,
           ),
         );
-      await db.batch([createPostsTable, ...posts], "write");
+      await writePosts(db, posts);
       console.log("Blog database is ready.");
     } else if (command === "list") {
       const { rows } = await db.execute(
@@ -71,7 +89,7 @@ async function manageBlog() {
     } else if (command === "save") {
       if (!argument) throw new Error("Provide a Markdown file.");
       const post = readMarkdown(argument);
-      await db.execute(postWriteStatement(post, true));
+      await writePosts(db, [postWriteStatement(post, true)]);
       console.log(`Saved ${post.slug}.`);
     } else {
       const slug = slugSchema.parse(argument);
@@ -81,10 +99,11 @@ async function manageBlog() {
           args: [slug],
         });
         if (!rows[0]) throw new Error("Article not found.");
-        const { content, published, ...metadata } = rows[0];
+        const { content, published, author, ...metadata } = rows[0];
         process.stdout.write(
           matter.stringify(String(content) + "\n", {
             ...metadata,
+            ...(author ? { author } : {}),
             published: published === 1,
           }),
         );

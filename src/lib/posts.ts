@@ -22,6 +22,7 @@ export const postSchema = z.object({
   title: z.string().trim().min(1),
   slug: slugSchema,
   category: z.enum(categories),
+  author: z.string().trim().min(1).nullish(),
   excerpt: z.string().trim().min(1),
   date: dateSchema,
   published: z.boolean(),
@@ -55,7 +56,8 @@ export const createPostsTable = `CREATE TABLE IF NOT EXISTS posts (
   published INTEGER NOT NULL CHECK (published IN (0, 1)),
   image TEXT NOT NULL,
   imageAlt TEXT NOT NULL,
-  content TEXT NOT NULL
+  content TEXT NOT NULL,
+  author TEXT
 )`;
 
 export function postWriteStatement(
@@ -63,14 +65,14 @@ export function postWriteStatement(
   overwrite: boolean,
 ): InStatement {
   return {
-    sql: `INSERT INTO posts (slug, title, category, excerpt, date, published, image, imageAlt, content)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    sql: `INSERT INTO posts (slug, title, category, excerpt, date, published, image, imageAlt, content, author)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(slug) ${
             overwrite
               ? `DO UPDATE SET title = excluded.title,
             category = excluded.category, excerpt = excluded.excerpt, date = excluded.date,
             published = excluded.published, image = excluded.image, imageAlt = excluded.imageAlt,
-            content = excluded.content`
+            content = excluded.content, author = excluded.author`
               : "DO NOTHING"
           }`,
     args: [
@@ -83,6 +85,7 @@ export function postWriteStatement(
       post.image,
       post.imageAlt,
       post.content,
+      post.author ?? null,
     ],
   };
 }

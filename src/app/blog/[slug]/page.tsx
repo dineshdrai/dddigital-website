@@ -28,15 +28,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: "Article not found",
       robots: { index: false, follow: false },
     };
+  const author = post.author ?? site.name;
   return {
     ...pageMetadata(post.title, post.excerpt, `/blog/${slug}`),
+    authors: [{ name: author }],
     robots: isPublic(post) ? undefined : { index: false, follow: false },
     openGraph: {
       type: "article",
       title: post.title,
       description: post.excerpt,
       publishedTime: post.date,
-      authors: [site.name],
+      authors: [author],
       images: [{ url: new URL(post.image, articleOrigin), alt: post.imageAlt }],
       ...(site.url ? { url: `${site.url}/blog/${slug}` } : {}),
     },
@@ -48,6 +50,7 @@ export default async function Article({ params }: Props) {
   const post = await getPost(slug, draftPreviewsEnabled());
   if (!post) notFound();
   const published = isPublic(post);
+  const author = post.author ?? site.name;
   const url = `${articleOrigin}/blog/${slug}`;
   const related = (await getPublishedPosts())
     .filter((entry) => entry.slug !== slug)
@@ -65,7 +68,7 @@ export default async function Article({ params }: Props) {
     description: post.excerpt,
     datePublished: post.date,
     image: new URL(post.image, articleOrigin).href,
-    author: { "@type": "Person", name: site.name },
+    author: { "@type": "Person", name: author },
     mainEntityOfPage: url,
   };
   const encodedUrl = encodeURIComponent(url);
@@ -108,7 +111,7 @@ export default async function Article({ params }: Props) {
             <p>{post.excerpt}</p>
             <div className="article-meta">
               <span>
-                By <Link href="/about">{site.name}</Link>
+                By <Link href="/about">{author}</Link>
               </span>
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               <span>{post.readingTime} min read</span>
@@ -138,7 +141,7 @@ export default async function Article({ params }: Props) {
             {post.content}
           </ReactMarkdown>
           <aside className="article-author" aria-label="About the author">
-            <h2>{site.name}</h2>
+            <h2>{author}</h2>
             <p>
               {site.title} at {site.brand}. I help small and medium businesses
               use digital marketing and AI to reach customers and follow up with
