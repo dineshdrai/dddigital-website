@@ -1,8 +1,9 @@
 ---
 title: "Complete Digital Marketing Guide for Small Businesses"
+seoTitle: "Digital Marketing for Small Businesses | A Practical Guide"
 slug: "complete-digital-marketing-guide-for-small-businesses"
 category: "Digital Marketing"
-excerpt: "Learn how to build a digital marketing plan for a small business on a limited budget, from SEO and social media to lead generation and tracking."
+excerpt: "A practical guide to digital marketing for small businesses. Plan SEO, social media, ads, and email on a limited budget, then measure enquiries and sales."
 date: "2026-12-20"
 published: true
 image: "/blog/marketing-plan.webp"
@@ -55,6 +56,8 @@ Start with one offer, one audience or service area, and one action you want peop
 
 Set a spending limit you can afford, submit a test enquiry, and make sure someone is ready to reply. Review how many enquiries match the jobs you want and how many turn into customers. A campaign can generate inexpensive clicks and still be a poor use of your budget if few visitors take a meaningful next step.
 
+For help setting up a first campaign, read our [Facebook and Instagram ads guide for beginners](/blog/facebook-and-instagram-ads-for-beginners).
+
 ## 6. Email marketing
 
 Email helps you follow up with people who’ve shown interest and keep in touch with customers who’ve agreed to receive marketing messages. For a service business, a prompt reply to a quote request may be the most valuable email you send.
@@ -62,6 +65,8 @@ Email helps you follow up with people who’ve shown interest and keep in touch 
 A useful first reply acknowledges the request, explains what happens next, and asks for any missing information. For example, a cleaner could confirm the job type, ask whether the property will be empty, and explain how the quote will be prepared. You can save a template for common enquiries and personalise it to reflect what the person actually asked.
 
 For subscribers, start with a short welcome email that sets expectations and offers something useful, such as a preparation guide or an answer to a common buying question. Make it easy to unsubscribe from promotional emails. Keep a clear distinction in your own records between people who have enquired and people who have signed up for ongoing marketing.
+
+Our [email marketing guide for small businesses](/blog/email-marketing-guide-for-small-businesses) includes welcome emails, newsletters, and permission-based list building.
 
 ## 7. Website optimisation and lead generation
 
@@ -77,14 +82,16 @@ Marketing analytics helps you understand how people found you, what they did, an
 
 Keep the measures tied to decisions you can make.
 
-| Measure | What it helps you decide |
-|---|---|
-| **Enquiries by source** | Which channels regularly bring people to your business? |
-| **Qualified enquiries** | How many people want something you offer and can serve? |
+| Measure                        | What it helps you decide                                               |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| **Enquiries by source**        | Which channels regularly bring people to your business?                |
+| **Qualified enquiries**        | How many people want something you offer and can serve?                |
 | **Cost per qualified enquiry** | How much did you spend on ads for each enquiry that met your criteria? |
-| **Enquiry-to-sale rate** | How often do enquiries become paying customers? |
+| **Enquiry-to-sale rate**       | How often do enquiries become paying customers?                        |
 
-For example, if you spend 100 in your local currency and receive 10 enquiries, of which four are a good fit, your **ad cost per qualified enquiry is 25**. If one becomes a customer, your ad spend per new customer is 100. Compare that with what the sale contributes after delivery costs and allow for enquiries that take longer to close.
+For example, if you spend 100 in your local currency and receive 10 enquiries, of which four are a good fit, your **ad cost per qualified enquiry is 25**.
+
+If one becomes a customer, your ad spend per new customer is 100. Compare that with what the sale contributes after delivery costs and allow for enquiries that take longer to close.
 
 If you use Google Analytics 4, you can mark important actions as **key events**. Test that an enquiry event fires after a successful submission. Compare the figures with your enquiry records so a button click or duplicate event doesn’t inflate your totals. [Google Analytics guidance on key events](https://support.google.com/analytics/answer/9267568)
 
@@ -109,6 +116,8 @@ Prepare a short reply template and assign someone to check new requests. Keep an
 ### Step 5 — Test paid advertising only when the basics work
 
 If the budget allows, run a small test around the same offer. Decide in advance what you can afford to spend and what a suitable enquiry is worth. Keep the audience, message, and page aligned. Review the quality of the leads before increasing the budget, and use what you learn to improve one part of the campaign at a time.
+
+If your team needs help turning the plan into action, explore our [digital marketing strategy service](/services#digital-marketing-strategy).
 
 ## 10. Common digital marketing mistakes and how to avoid them
 
