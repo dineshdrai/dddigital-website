@@ -1,8 +1,9 @@
 ---
 title: "How Email Marketing Helps Turn Enquiries into Customers"
+seoTitle: "Email Follow-Up That Turns Enquiries into Customers"
 slug: "email-marketing-enquiries-to-customers"
 category: "Email Marketing"
-excerpt: "Build a useful follow-up journey that answers questions, earns trust, and helps interested people take the next step."
+excerpt: "Learn how email follow-up can turn enquiries into customers. Plan useful replies, welcome sequences, and automation while respecting subscribers’ choices."
 date: "2026-12-20"
 published: true
 image: "/blog/email-follow-up.webp"
@@ -12,6 +13,8 @@ imageAlt: "Two email envelopes connected by a follow-up sequence"
 Not everyone who enquires is ready to buy immediately. Some people need to compare options, understand your service, or discuss the decision with someone else.
 
 A helpful email journey can keep the conversation going. The aim is to answer real questions and make the next step easier.
+
+If you’re looking for an [AI digital marketing agency in Nepal](/blog/choose-ai-digital-marketing-agency-nepal) to help organise your follow-up, our agency-selection guide explains what to ask before hiring.
 
 ## Start with permission and expectations
 
@@ -40,7 +43,7 @@ You could plan:
 - A clear explanation of your process and what the customer can expect.
 - An invitation to ask a question or discuss a suitable next step.
 
-Decide the spacing based on what is appropriate for your customers. More messages are not automatically more helpful.
+Decide the spacing based on what is appropriate for your customers. More messages are not automatically more helpful. For sample messages and list-building advice, read our [email marketing guide for small businesses](/blog/email-marketing-guide-for-small-businesses).
 
 ## Send information that fits the person
 
@@ -54,7 +57,7 @@ Automation can send a welcome message or remind you that a follow-up is due. It 
 
 Set up checks so people do not receive conflicting messages. A customer who has already bought should not keep receiving an email asking whether they are ready to start that same purchase.
 
-Use human attention for questions, unusual situations, and decisions that need context.
+Use human attention for questions, unusual situations, and decisions that need context. If you need help planning this workflow, explore our [email marketing and automation service](/services#email-marketing-automation).
 
 ## Review what happens next
 
