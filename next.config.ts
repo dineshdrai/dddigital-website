@@ -7,6 +7,16 @@ const config: NextConfig = {
     "/sitemap.xml": ["./.blog.sqlite"],
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/blog/complete-digital-marketing-guide-for-small-businesse",
+        destination:
+          "/blog/complete-digital-marketing-guide-for-small-businesses",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

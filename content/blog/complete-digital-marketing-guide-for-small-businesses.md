@@ -16,6 +16,8 @@ A practical approach to **digital marketing for small businesses** starts with t
 
 This guide explains the main digital marketing channels, how they work together, and how to build a plan you can run on a limited budget. We’ll follow a small home-cleaning business as an example, with ideas you can adapt to a shop, startup, or professional service.
 
+If you’re considering an [AI digital marketing agency in Nepal](/blog/choose-ai-digital-marketing-agency-nepal), our agency-selection guide explains what to ask and how to decide which support your business needs.
+
 ## 1. What is digital marketing, and why does it matter?
 
 Digital marketing is how a business uses online channels to reach potential customers, help them make a decision, and stay in touch after they enquire or buy. It includes your website, search results, social media, online ads, and email. Each serves a different purpose.
