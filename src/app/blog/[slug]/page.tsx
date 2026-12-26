@@ -31,11 +31,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const author = post.author ?? site.name;
   return {
     ...pageMetadata(post.title, post.excerpt, `/blog/${slug}`),
+    ...(post.seoTitle ? { title: { absolute: post.seoTitle } } : {}),
     authors: [{ name: author }],
     robots: isPublic(post) ? undefined : { index: false, follow: false },
     openGraph: {
       type: "article",
-      title: post.title,
+      title: post.seoTitle ?? post.title,
       description: post.excerpt,
       publishedTime: post.date,
       authors: [author],

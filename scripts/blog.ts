@@ -36,6 +36,9 @@ async function writePosts(
     if (!rows.some((column) => column.name === "author")) {
       await tx.execute("ALTER TABLE posts ADD COLUMN author TEXT");
     }
+    if (!rows.some((column) => column.name === "seoTitle")) {
+      await tx.execute("ALTER TABLE posts ADD COLUMN seoTitle TEXT");
+    }
     await tx.batch(statements);
     await tx.commit();
   } finally {
