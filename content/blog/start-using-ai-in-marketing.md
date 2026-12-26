@@ -1,8 +1,9 @@
 ---
 title: "How Small Businesses Can Start Using AI in Their Marketing"
+seoTitle: "How to Start Using AI in Small Business Marketing"
 slug: "start-using-ai-in-marketing"
 category: "AI Marketing"
-excerpt: "A practical way to choose your first AI task, give useful instructions, and review the results with your customers in mind."
+excerpt: "Start using AI in your small business marketing. Choose a useful task, write a clear brief, protect customer data, and review each draft before publishing."
 date: "2026-12-20"
 published: true
 image: "/blog/ai-workflow.webp"
@@ -12,6 +13,8 @@ imageAlt: "Illustration of a three-step AI drafting workflow"
 AI can be useful in a small business without becoming another complicated project. A sensible starting point is a task you already do regularly, understand well, and can review yourself.
 
 You do not need to automate your whole marketing process. Start small, look at what helps, and build from there.
+
+If you’re considering an [AI digital marketing agency in Nepal](/blog/choose-ai-digital-marketing-agency-nepal), our agency-selection guide explains what to ask before hiring help.
 
 ## Start with a business need
 
@@ -34,11 +37,13 @@ For example, a local shop could use this prompt:
 
 > Write three short social post drafts for a neighbourhood shop. The audience is local customers looking for practical gift ideas. Use only the product details I supply. Keep the tone friendly and include an invitation to ask a question. Do not invent prices, offers, or customer reviews.
 
-Add your real product details after the prompt. Treat the response as a first draft that needs your review.
+Add your real product details after the prompt. Treat the response as a first draft that needs your review. For more applications, read our [AI marketing guide for small businesses](/blog/how-ai-is-transforming-digital-marketing-for-small-businesses).
 
 ## Keep private information out
 
 Avoid entering customer contact details, payment information, passwords, or confidential business documents into a tool without understanding its data settings and having permission to use the information.
+
+If you use ChatGPT, review [OpenAI’s guidance on data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt). Check the privacy settings and terms for whichever tool you choose.
 
 You can often work with general descriptions instead. “A customer asked about delivery” may be enough context without including their name or address.
 
@@ -64,3 +69,5 @@ If a tool adds more work than it removes, change the task or stop using it for t
 ## Your next step
 
 Pick one recurring task this week. Write a short brief, generate a draft, review it, and note what you would change next time. That small cycle gives you a practical way to learn without redesigning your entire business.
+
+For help choosing suitable tasks and workflows, explore our [digital marketing strategy service](/services#digital-marketing-strategy).
